@@ -84,6 +84,7 @@
   // ---------- commands ----------
   const listing = (n, all) => Object.keys(n.kids).filter((k) => all || !k.startsWith('.')).sort().map((k) => (n.kids[k].t === 'd' ? k + '/' : n.kids[k].t === 'x' ? k + '*' : k)).join('  ');
   const MAN = {
+    dir: 'dir [dir]: show everything in a directory, hidden files included, with what each thing is.',
     ls: 'ls [-a] [dir]: list a directory. -a includes hidden files, which start with a dot.',
     cd: 'cd [dir]: change directory. cd .. goes up. cd ~ goes home.',
     cat: 'cat <file>: print a file.', pwd: 'pwd: print the current directory.',
@@ -91,7 +92,7 @@
     hint: 'hint: a nudge, given reluctantly.', clear: 'clear: clear the screen.', exit: 'exit: leave the terminal.',
   };
   const C = {
-    help: () => print('Commands: ls, cd, cat, pwd, whoami, unlock, hint, man, history, clear, date, uname, echo, certificate, exit\nRun programs with ./name. Tab completes. Up and down recall history.'),
+    help: () => print('Commands: dir, ls, cd, cat, pwd, whoami, unlock, hint, man, history, clear, date, uname, echo, certificate, exit\nRun programs with ./name. Tab completes. Up and down recall history.'),
     man: (a) => print(MAN[a[0]] || (a[0] ? `No manual entry for ${a[0]}. There is barely a manual.` : 'What manual page do you want?')),
     whoami: () => print(user), pwd: () => print(path() || '/'),
     date: () => print('It is today. Further detail withheld.'), uname: () => print('BoardyOS 4.2 boardyos 1-chair x86_64 Details/Withheld'),
@@ -103,6 +104,25 @@
       const n = node(p); if (!n) return print(`ls: ${target}: No such file or directory`);
       if (n.t !== 'd') return print(target);
       const s = listing(n, all); print(s || '(empty)');
+      if (p.join('/') === 'srv' && !unlocked) ls.set('tsSawSrv', true);
+    },
+    dir: (a) => {
+      const target = a[0]; const p = resolve(target ?? '.'); const b = blocked(p); if (b) return print(`dir: ${target || '.'}: ${b}`);
+      const n = node(p); if (!n) return print(`dir: ${target}: No such file or directory`);
+      if (n.t !== 'd') return print(`dir: ${target}: that is a file. Try cat ${target}`);
+      const here = '/' + p.join('/'); const shown = here.replace('/home/guest', '~') || '/';
+      const rows = [` Directory of ${shown === '' ? '/' : shown}`, ''];
+      if (p.length) rows.push('  <DIR>     ..');
+      const kids = Object.entries(n.kids).sort(([x], [y]) => x.replace(/^\./, '').localeCompare(y.replace(/^\./, '')));
+      for (const [k, v] of kids) {
+        const sub = [...p, k]; const lockedNow = v.t === 'd' && blocked(sub);
+        const tag = v.t === 'd' ? (lockedNow ? '<LOCKED>' : '<DIR>') : v.t === 'x' ? '<PROG>' : k.startsWith('.') ? '<HIDDEN>' : '';
+        rows.push(`  ${tag.padEnd(10)}${k}${v.t === 'd' ? '/' : ''}`);
+      }
+      if (!kids.length) rows.push('  (empty)');
+      rows.push('', '  cat <file> reads a file. cd <folder> goes in. ./<prog> runs a program.');
+      if (here === '/home/guest') rows.push('  Also open to visitors: /srv, /var/log, /etc. Try dir /srv');
+      print(rows.join('\n'));
       if (p.join('/') === 'srv' && !unlocked) ls.set('tsSawSrv', true);
     },
     cd: (a) => {
@@ -164,7 +184,7 @@
     e.preventDefault(); const v = inp.value; inp.value = '';
     if (!user) {
       print('login: ' + v);
-      if (v.trim().toLowerCase() === 'guest') { user = 'guest'; print('Last login: never. Welcome.\nType help. Type hint if stuck.\n', 'bos-dim'); window.bbFound?.('terminal'); }
+      if (v.trim().toLowerCase() === 'guest') { user = 'guest'; print('Last login: never. Welcome.\nType dir to look around. Type help for commands, hint if stuck.\n', 'bos-dim'); window.bbFound?.('terminal'); }
       else if (/^(boardy|root|admin|bond)$/i.test(v.trim())) print('Password: ********\nLogin incorrect. That account is not available to visitors. Try guest.');
       else print('Login incorrect. Visitors may log in as guest.');
       setPS(); return;
