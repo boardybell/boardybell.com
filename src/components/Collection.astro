@@ -8,6 +8,7 @@ import { COLLECTION as C, THESES, SWAPS } from '../content/copy';
 import { ALT } from '../content/alts';
 import { rich, base } from '../lib/rich';
 import { LOOKS } from '../content/looks';
+import { ACQUISITIONS as AQ, EXTRA_ALT } from '../content/extra';
 interface Props { back?: boolean; look?: string; home?: string }
 const { back = false, look = 'c', home = base } = Astro.props;
 const L0 = LOOKS[look] ?? LOOKS.c; const OBJ = L0.objects;
@@ -46,6 +47,26 @@ const L0 = LOOKS[look] ?? LOOKS.c; const OBJ = L0.objects;
         <p class="d-prov" data-swap={SWAPS.occupation}>{C.principal}</p>
       </div>
     </article>
+  </section>
+
+  <section class="d-acq wrap rv" aria-labelledby="acq-h">
+    <p class="label">{AQ.quarter}</p>
+    <h2 id="acq-h">{AQ.title}</h2>
+    <p class="d-intro">{AQ.intro}</p>
+  </section>
+  <section class="d-wall wrap is-cream" aria-label="Recent acquisitions">
+    {AQ.works.map((w) => (
+      <article class="d-work rv">
+        <Pic name={w.img} alt={EXTRA_ALT[w.img]} sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 100vw" />
+        <div class="d-lbl">
+          <h2>{w.title}</h2>
+          <p class="d-med">{w.medium}</p>
+          <p>{w.label}</p>
+          <p class="d-prov"><span>Provenance.</span> {w.provenance}</p>
+          <p class="d-acc">Acc. no. {w.acc}</p>
+        </div>
+      </article>
+    ))}
   </section>
 
   <section class="d-rules wrap rv">

@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Foot from '../../components/Foot.astro';
+import { STELLA as S, EXTRA_ALT } from '../../content/extra';
+import { MON } from '../../lib/series';
+import { base } from '../../lib/rich';
+import '../../styles/i/c.css';
+import '../../styles/looks.css';
+import '../../styles/extra.css';
+// Bark volume: build-time SVG on a cream card, same palette as the Technical analysis charts
+// (#2F5597 for ordinary months, #9A650C for the two attributed spikes; ink for labels).
+const UP = '#2F5597', HOT = '#9A650C', INK = '#16233B', MUTED = '#6E6759', GRID = 'rgba(22,35,59,.09)';
+const W = 640, H = 300, X0 = 8, X1 = 590, Y0 = 34, Y1 = 262;
+const max = Math.ceil(Math.max(...S.barks) / 100) * 100;
+const y = (v: number) => Y1 - (v / max) * (Y1 - Y0);
+const slot = (X1 - X0) / 12, bw = slot * 0.62;
+const total = S.barks.reduce((a, b) => a + b, 0);
+const hot = new Set([6, 11]);
+const lbl = (x: number, yy: number, t: string, o: Record<string, string | number> = {}) =>
+  `<text x="${x}" y="${yy}" ${Object.entries({ 'font-size': 11, fill: MUTED, 'paint-order': 'stroke', stroke: '#FDF6EC', 'stroke-width': 4, 'stroke-linejoin': 'round', ...o }).map(([k, v]) => `${k}="${v}"`).join(' ')}>${t}</text>`;
+let svg = '';
+for (let v = 0; v <= max; v += 200) svg += `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="${GRID}"/>` + lbl(X1 + 6, y(v) + 4, v.toLocaleString('en-US'));
+S.barks.forEach((b, i) => {
+  const x = X0 + slot * i + (slot - bw) / 2;
+  svg += `<rect x="${x.toFixed(1)}" y="${y(b).toFixed(1)}" width="${bw.toFixed(1)}" height="${(Y1 - y(b)).toFixed(1)}" rx="1.5" fill="${hot.has(i) ? HOT : UP}"/>`;
+  svg += lbl(x + bw / 2, Y1 + 18, MON[i], { 'text-anchor': 'middle' });
+});
+const ann = (i: number, t: string, anchor = 'middle') => { const x = X0 + slot * i + slot / 2; return lbl(x, y(S.barks[i]) - 10, t, { fill: INK, 'text-anchor': anchor }); };
+svg += ann(6, 'Fireworks') + ann(11, 'Delivery season', 'end');
+---
+<Base title="Annual Security Report" theme="n1" share="share/stella.jpg" shareTitle="Boardy · Annual Security Report" shareDesc="Prepared by Stella, Chief of Market Surveillance & Security.">
+<header class="c-mast wrap">
+  <a class="c-mark" href={base}>Boardy</a>
+  <a class="label" href={base}>Return to the Annual Report</a>
+</header>
+<main id="main" class="x">
+  <section class="x-hero x-split wrap">
+    <div>
+      <p class="label">Year ended 31 December</p>
+      <h1>{S.title}</h1>
+      <p class="x-by">{S.by}</p>
+      <p class="x-lede">{S.intro}</p>
+    </div>
+    <figure class="x-plate is-print x-tall"><Pic name="s-post" alt={EXTRA_ALT['s-post']} eager sizes="(min-width: 900px) 34vw, 100vw" /></figure>
+  </section>
+
+  <section class="x-sec wrap rv" aria-labelledby="t-h">
+    <h2 class="label" id="t-h">Threats identified</h2>
+    <div class="c-tbl-w">
+      <table class="c-tbl x-tbl">
+        <thead><tr><th scope="col">Threat</th><th scope="col">Count</th><th scope="col">Status</th></tr></thead>
+        <tbody>{S.threats.map(([t, n, s]) => <tr><th scope="row">{t}</th><td>{n}</td><td class="x-status">{s}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="x-sec wrap rv" aria-labelledby="b-h">
+    <h2 class="label" id="b-h">{S.chartTitle}</h2>
+    <figure class="x-chart">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="b-h b-d" set:html={svg} />
+      <figcaption id="b-d">{S.chartNote} Total for the year: {total.toLocaleString('en-US')} barks. Busiest month: December, 707. Quietest: February, 238.</figcaption>
+    </figure>
+  </section>
+
+  <section class="x-sec wrap rv">
+    <div class="x-plates">{S.plates.map(([n, c]) => <figure class="is-print"><Pic name={n} alt={EXTRA_ALT[n]} sizes="(min-width: 760px) 45vw, 100vw" /><figcaption>{c}</figcaption></figure>)}</div>
+    <p class="c-sig x-sig">{S.sign}<br /><small>{S.signNote}</small></p>
+  </section>
+</main>
+<Foot />
+</Base>

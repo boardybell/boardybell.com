@@ -1,8 +1,8 @@
 ---
 import '../styles/base.css';
 import { base } from '../lib/rich';
-interface Props { title: string; theme: string; preload?: string; bodyClass?: string; eggs?: boolean; notfound?: boolean }
-const { title, theme, preload, bodyClass = '', eggs = true, notfound = false } = Astro.props;
+interface Props { title: string; theme: string; preload?: string; bodyClass?: string; eggs?: boolean; notfound?: boolean; share?: string; shareTitle?: string; shareDesc?: string }
+const { title, theme, preload, bodyClass = '', eggs = true, notfound = false, share = 'share-card.jpg', shareTitle = 'Boardy · Annual Report 2026', shareDesc = 'A year in review. It was a year.' } = Astro.props;
 ---
 <!doctype html>
 <html lang="en" data-base={base} data-theme-id={theme}>
@@ -16,13 +16,13 @@ const { title, theme, preload, bodyClass = '', eggs = true, notfound = false } =
   {/* Link previews (Facebook, iMessage, Slack...). Bond asked for these 2026-12-09, overriding the original no-OG rule. */}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Boardy" />
-  <meta property="og:title" content="Boardy · Annual Report 2026" />
-  <meta property="og:description" content="A year in review. It was a year." />
+  <meta property="og:title" content={shareTitle} />
+  <meta property="og:description" content={shareDesc} />
   <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site).href} />
-  <meta property="og:image" content={new URL(`${base}share-card.jpg`, Astro.site).href} />
+  <meta property="og:image" content={new URL(`${base}${share}`, Astro.site).href} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Annual Report 2026, with an engraved portrait of Boardy in a beach chair" />
+  <meta property="og:image:alt" content={shareTitle} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
   <link rel="icon" href={`${base}favicon.ico`} sizes="32x32" />

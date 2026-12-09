@@ -852,5 +852,56 @@
   "src": "visuals/inbox/BA-vip-lounge/raw-2.png",
   "grade": "none",
   "q": 68
+ },
+ "x-boardroom": {
+  "src": "visuals/inbox/X1-x-boardroom/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "x-gavel": {
+  "src": "visuals/inbox/X2-x-gavel/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "s-post": {
+  "src": "visuals/inbox/X3-s-post/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "s-bark": {
+  "src": "visuals/inbox/X4-s-bark/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "s-asleep": {
+  "src": "visuals/inbox/X5-s-asleep/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "c-spoon": {
+  "src": "visuals/inbox/X6-c-spoon/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "c-sock": {
+  "src": "visuals/inbox/X7-c-sock/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "c-remote": {
+  "src": "visuals/inbox/X8-c-remote/raw-1.png",
+  "grade": "none",
+  "q": 62
+ },
+ "portrait-winter": {
+  "src": "visuals/inbox/X9-portrait-winter/raw-1.png",
+  "grade": "none",
+  "q": 62,
+  "crop": {
+   "left": 0,
+   "top": 90,
+   "width": 1024,
+   "height": 1365
+  }
  }
 }

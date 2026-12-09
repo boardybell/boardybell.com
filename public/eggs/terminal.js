@@ -21,6 +21,7 @@
         '.history_of_this_page': F('Version 1: blank.\nVersion 2: also blank, but expensive.\nVersion 3: this.'),
       }),
       boardy: D({}, { locked: 'Permission denied. Details withheld.' }),
+      stella: D({}, { locked: 'Permission denied. Stella is on duty and does not take visitors.' }),
     }),
     srv: D({
       arcade: D({
@@ -29,12 +30,16 @@
         'cabinets.txt': F('tax-man  margin-invaders  compound-interest  break-the-market\nbear-market  the-road-to-generational-wealth  bond-trader\ncrossing-wall-street  market-volatility  family-office-simulator\nthe-corporate-ladder  asset-allocation  soft-landing  audit-season\nliquidity-event  lifestyle-creep  defensive-position\nreconciliation  holding-company  risk-committee'),
       }, { locked: 'Permission denied. The cabinet is locked after hours.' }),
       'lost+found': D({ 'umbrella': F('Found: one umbrella. Never opened in the rain.') }),
+      agm: D({ 'minutes.txt': F('MINUTES OF THE ANNUAL GENERAL MEETING\nPrepared in advance, to save time.\n\nPresent: the Chairman. Also the board. Also the shareholders.\nItem 2. Motion to continue owning three umbrellas. Carried, 1-0. The umbrellas abstained.\nItem 3. Motion to leave the lamp on. Carried, 1-0, retroactively.\n\nProxy voting: boardybell.com/agm/') }),
     }),
     etc: D({
       'motd': F('Message of the day: There is no message today.'),
       'passwd': F('Nice try.'),
     }, { locked: null }),
-    var: D({ log: D({ 'lamp.log': F('22:00 lamp on\n23:00 lamp on\n00:00 lamp on\n01:00 lamp still on\n02:00 see previous entries') }) }),
+    var: D({ log: D({
+      'lamp.log': F('22:00 lamp on\n23:00 lamp on\n00:00 lamp on\n01:00 lamp still on\n02:00 see previous entries'),
+      'bark.log': F('07:02 bark (delivery van, distant)\n07:03 bark (same van)\n09:40 bark (squirrel)\n11:15 bark (doorbell, on television)\n14:00 nap\n14:01 nap\n16:30 bark (vacuum). Status: ongoing\n\nAnnual total: 4,212. Full report: boardybell.com/stella/'),
+    }) }),
     root: D({}, { locked: 'Permission denied. The board said no.' }),
   });
 
@@ -84,6 +89,7 @@
   // ---------- commands ----------
   const listing = (n, all) => Object.keys(n.kids).filter((k) => all || !k.startsWith('.')).sort().map((k) => (n.kids[k].t === 'd' ? k + '/' : n.kids[k].t === 'x' ? k + '*' : k)).join('  ');
   const MAN = {
+    mail: 'mail [n]: read the Chairman\u2019s unsolicited mail. All of it is sales pitches.',
     dir: 'dir [dir]: show everything in a directory, hidden files included, with what each thing is.',
     ls: 'ls [-a] [dir]: list a directory. -a includes hidden files, which start with a dot.',
     cd: 'cd [dir]: change directory. cd .. goes up. cd ~ goes home.',
@@ -91,8 +97,27 @@
     unlock: 'unlock <dir>: unlock a directory, if you hold the key.',
     hint: 'hint: a nudge, given reluctantly.', clear: 'clear: clear the screen.', exit: 'exit: leave the terminal.',
   };
+
+  const MAIL = [
+    { from: 'Growth Partner <hello@scale-your-chair.invalid>', subj: 'Quick question about your chair', body: 'Hi Boardy,\n\nI came across your chair and was genuinely impressed. We help chairs like yours scale.\nDo you have 15 minutes this week?\n\nBest,\nAlex (AI-assisted)', status: 'Filed. The chair is not scaling.' },
+    { from: 'Revenue Ops <team@pipeline.invalid>', subj: 'Re: Re: Re: Following up', body: 'Just bubbling this to the top of your inbox. I know you are busy leaving the lamp on.', status: 'Unread, on principle.' },
+    { from: 'Insight Engine <ai@umbrella-optimiser.invalid>', subj: 'Your umbrellas are underutilised', body: 'Our models detected three umbrellas with zero rain deployments in 2026.\nWe can unlock up to 40% more umbrella.', status: 'Forwarded to the umbrellas. They abstained.' },
+    { from: 'Jordan <jordan@personal-touch.invalid>', subj: 'Loved your recent post about {{company_news}}', body: 'Hi {{first_name}},\n\nI was so impressed by {{company_news}} that I had to reach out personally.', status: 'Template detected. Returned to sender, unopened, with the template still showing.' },
+    { from: 'Strategic Synergies <bot@synergy.invalid>', subj: 'Last chance', body: 'I will assume this is not a priority.', status: 'Correct.' },
+  ];
+  const mail = (a) => {
+    const n = parseInt(a[0], 10);
+    if (!a[0]) {
+      print('Mailbox: ' + MAIL.length + ' messages, all unsolicited.\n');
+      MAIL.forEach((m, i) => print(`  ${String(i + 1).padStart(2)}  ${m.subj.padEnd(48).slice(0, 48)}  ${m.from.split(' <')[0]}`));
+      print('\nRead one with: mail <number>\nSales proposals are accepted by post only. This mailbox is read for amusement.');
+      return;
+    }
+    const m = MAIL[n - 1]; if (!m) return print(`mail: no message ${a[0]}. There are ${MAIL.length}, which is ${MAIL.length} too many.`);
+    print(`From:    ${m.from}\nSubject: ${m.subj}\n\n${m.body}\n\nStatus:  ${m.status}`);
+  };
   const C = {
-    help: () => print('Commands: dir, ls, cd, cat, pwd, whoami, unlock, hint, man, history, clear, date, uname, echo, certificate, exit\nRun programs with ./name. Tab completes. Up and down recall history.'),
+    help: () => print('Commands: dir, ls, cd, cat, mail, pwd, whoami, unlock, hint, man, history, clear, date, uname, echo, certificate, exit\nRun programs with ./name. Tab completes. Up and down recall history.'),
     man: (a) => print(MAN[a[0]] || (a[0] ? `No manual entry for ${a[0]}. There is barely a manual.` : 'What manual page do you want?')),
     whoami: () => print(user), pwd: () => print(path() || '/'),
     date: () => print('It is today. Further detail withheld.'), uname: () => print('BoardyOS 4.2 boardyos 1-chair x86_64 Details/Withheld'),
@@ -121,10 +146,11 @@
       }
       if (!kids.length) rows.push('  (empty)');
       rows.push('', '  cat <file> reads a file. cd <folder> goes in. ./<prog> runs a program.');
-      if (here === '/home/guest') rows.push('  Also open to visitors: /srv, /var/log, /etc. Try dir /srv');
+      if (here === '/home/guest') rows.push('  Also open to visitors: /srv, /var/log, /etc. Try dir /srv', '  Unsolicited mail: type mail');
       print(rows.join('\n'));
       if (p.join('/') === 'srv' && !unlocked) ls.set('tsSawSrv', true);
     },
+    mail: (a) => mail(a),
     cd: (a) => {
       const p = resolve(a[0]); const b = blocked(p); if (b) return print(`cd: ${a[0]}: ${b}`);
       const n = node(p); if (!n) return print(`cd: ${a[0]}: No such file or directory`); if (n.t !== 'd') return print(`cd: ${a[0]}: Not a directory`);

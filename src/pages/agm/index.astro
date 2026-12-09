@@ -1,0 +1,65 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pic from '../../components/Pic.astro';
+import Foot from '../../components/Foot.astro';
+import { AGM, EXTRA_ALT } from '../../content/extra';
+import { base } from '../../lib/rich';
+import '../../styles/i/c.css';
+import '../../styles/looks.css';
+import '../../styles/extra.css';
+---
+<Base title="Annual General Meeting" theme="n1" share="share/agm.jpg" shareTitle="Boardy · Annual General Meeting" shareDesc="Minutes prepared in advance. Proxy voting open.">
+<header class="c-mast wrap">
+  <a class="c-mark" href={base}>Boardy</a>
+  <a class="label" href={base}>Return to the Annual Report</a>
+</header>
+<main id="main" class="x">
+  <section class="x-hero wrap">
+    <p class="label">Year ended 31 December</p>
+    <h1>{AGM.title}</h1>
+    <p class="x-lede">{AGM.held}</p>
+    <figure class="x-plate is-print"><Pic name="x-boardroom" alt={EXTRA_ALT['x-boardroom']} eager sizes="(min-width: 1100px) 1000px, 100vw" /></figure>
+  </section>
+
+  <section class="x-sec wrap rv" aria-labelledby="m-h">
+    <h2 class="label" id="m-h">Minutes</h2>
+    <dl class="x-dl">{AGM.present.map(([k, v]) => <><dt>{k}</dt><dd>{v}</dd></>)}</dl>
+    <ol class="x-items">{AGM.items.map(([h, t]) => <li><h3>{h}</h3><p>{t}</p></li>)}</ol>
+    <div class="x-close">
+      <figure class="x-gavel is-print"><Pic name="x-gavel" alt={EXTRA_ALT['x-gavel']} sizes="9rem" /></figure>
+      <p>{AGM.close}</p>
+    </div>
+  </section>
+
+  <section class="x-sec wrap rv" aria-labelledby="p-h">
+    <h2 class="label" id="p-h">{AGM.proxyTitle}</h2>
+    <p class="x-lede">{AGM.proxyIntro}</p>
+    <form class="x-proxy" data-thanks={JSON.stringify(AGM.proxyThanks)}>
+      {AGM.resolutions.map((r, i) => (
+        <fieldset>
+          <legend><span>Resolution {i + 1}.</span> {r}</legend>
+          {['For', 'Against', 'Abstain'].map((c, j) => (
+            <label><input type="radio" name={`r${i}`} value={c} checked={j === 0} /> {c}</label>
+          ))}
+        </fieldset>
+      ))}
+      <button type="submit" class="x-btn">Cast proxy vote</button>
+      <p class="x-thanks" aria-live="polite" hidden></p>
+    </form>
+  </section>
+</main>
+<Foot />
+<script is:inline>
+(function () {
+  var f = document.querySelector('.x-proxy'); if (!f) return;
+  var out = f.querySelector('.x-thanks'), t = JSON.parse(f.dataset.thanks), n = 0;
+  try { n = +(localStorage.getItem('bb.proxies') || 0); } catch (e) {}
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    out.textContent = t[n % t.length]; out.hidden = false; n++;
+    try { localStorage.setItem('bb.proxies', String(n)); } catch (e) {}
+    window.bbFound && window.bbFound('agm');
+  });
+})();
+</script>
+</Base>

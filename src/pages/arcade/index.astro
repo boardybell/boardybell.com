@@ -7,7 +7,7 @@ const LOUNGE = GAMES.filter((g) => 'vip' in g && g.vip);
 import { base } from '../../lib/rich';
 import '../../styles/arcade.css';
 ---
-<Base title="Boardy Arcade" theme="arcade" bodyClass="crt" eggs={false}>
+<Base title="Boardy Arcade" theme="arcade" bodyClass="crt" eggs={false} share="share/arcade.jpg" shareTitle="Boardy · The Arcade" shareDesc="Thirty cabinets. Free play. Finding it is your problem.">
 <script is:inline>
 // Arrived from the jackpot: ?vip=1 grants lounge membership in this browser, then the address is tidied.
 (() => { try {

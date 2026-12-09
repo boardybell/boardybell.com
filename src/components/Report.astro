@@ -9,10 +9,13 @@ import { base } from '../lib/rich';
 import { YEARS } from '../lib/series';
 import TechCharts from './TechCharts.astro';
 import { LOOKS } from '../content/looks';
+import { seasonCover, ALSO_FILED, EXTRA_ALT } from '../content/extra';
 interface Props { v: 1 | 2 | 3; look?: string; home?: string }
 const { v, look = 'c', home = base } = Astro.props;
 // Image set per look (round 2 navy/gold iterations); 'c' is the original picked set.
 const IMG = LOOKS[look] ?? LOOKS.c;
+const COVER = IMG.cover.startsWith('portrait-') ? seasonCover(IMG.cover) : IMG.cover;
+const coverAlt = EXTRA_ALT[COVER] ?? ALT[COVER];
 const thesis = THESES.C[v - 1];
 const item = (n: string, t: string) => (v === 3 ? `Item ${n}. ${t}` : t);
 ---
@@ -28,7 +31,7 @@ const item = (n: string, t: string) => (v === 3 ? `Item ${n}. ${t}` : t);
         <h1><span class="c-ttl">{R.title}</span> <span class="c-yr">{R.year}</span></h1>
         <p class="thesis c-th">{thesis}</p>
       </div>
-      <div class:list={["c-cover-i", { "is-print": IMG.cover.startsWith("portrait-") }]}><Pic name={IMG.cover} alt={ALT[IMG.cover]} eager sizes="(min-width: 900px) 42vw, 100vw" /></div>
+      <div class:list={["c-cover-i", { "is-print": COVER.startsWith("portrait-") }]}><Pic name={COVER} alt={coverAlt} eager sizes="(min-width: 900px) 42vw, 100vw" /></div>
     </section>
   )}
   {v === 2 && (
@@ -108,6 +111,12 @@ const item = (n: string, t: string) => (v === 3 ? `Item ${n}. ${t}` : t);
           <p class="c-coll-t">{R.collection.text}</p>
           <a class="c-coll-a" href={`${home}collection/`}>{R.collection.link}</a>
         </div>
+      </section>
+    )}
+    {v === 1 && (
+      <section class="c-also rv" aria-labelledby="also-h">
+        <h2 class="label" id="also-h">{ALSO_FILED.title}</h2>
+        <ul>{ALSO_FILED.links.map((l) => <li><a href={`${home}${l.href}`}>{l.label}</a><span>{l.note}</span></li>)}</ul>
       </section>
     )}
     {v === 2 && <figure class="c-wide rv"><Pic name="c-chair" alt={ALT['c-chair']} sizes="100vw" /><figcaption>The board, in session.</figcaption></figure>}
