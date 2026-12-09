@@ -1,2 +1,15 @@
+# Link-preview crawlers may read pages so shared links show a card.
+User-agent: facebookexternalhit
+User-agent: Facebot
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: Slackbot
+User-agent: Slackbot-LinkExpanding
+User-agent: WhatsApp
+User-agent: TelegramBot
+User-agent: Discordbot
+Allow: /
+
+# Everyone else, including search engines, stays out.
 User-agent: *
 Disallow: /
