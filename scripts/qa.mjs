@@ -44,7 +44,7 @@ for (const f of files.filter((f) => /\.(html|js|css|json|txt|svg)$/.test(f))) {
   if (FIRMS.test(s.replace(/boardybell/gi, ''))) fail(f, `firm reference: ${s.match(FIRMS)[0]}`);
   if (f.endsWith('.html')) {
     if (!/<meta name="robots" content="noindex, nofollow/.test(s)) fail(f, 'missing noindex');
-    if (/property="og:/.test(s)) fail(f, 'has Open Graph tags');
+    if (!/property="og:image" content="https:\/\//.test(s)) fail(f, 'missing absolute og:image (link previews)');
     if (/sitemap/i.test(s)) fail(f, 'mentions a sitemap');
   }
 }
