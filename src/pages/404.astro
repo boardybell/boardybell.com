@@ -7,13 +7,12 @@ import { base } from '../lib/rich';
 <div class="nf-page" data-nf>
 <header class="nf-head"><a href={base}>Boardy</a></header>
 <main class="nf-main" id="main">
-  <figure class="nf-plate"><img src={`${base}img/stella-404.jpg`} alt="Engraving of a small dachshund sitting beside an empty mailroom cabinet, one paw on an envelope" width="1536" height="801"></figure>
+  <figure class="nf-plate"><picture><source type="image/webp" srcset="/img/stella-404-800.webp 800w, /img/stella-404.webp 1400w" sizes="(min-width: 760px) 45vw, 92vw"><img src="/img/stella-404.jpg" alt="Engraving of a small dachshund sitting beside an empty mailroom cabinet, one paw on an envelope" width="1400" height="730" fetchpriority="high"></picture></figure>
   <div>
-    <p class="nf-label">Error 404 · Page not found</p>
-    <h1><span class="sr">Page not found. </span>Stella has checked.</h1>
+    <h1><span class="nf-kicker">Error 404 · Page not found</span>Stella has checked.</h1>
     <p>The page you asked for is not on file. Our Chief of Market Surveillance &amp; Security searched every pigeonhole, twice, and found one envelope, which she is holding for questioning.</p>
     <p class="nf-close">She has requested a biscuit for her trouble. The request is under review.</p>
-    <a class="nf-home" href={base}>Return to the beginning &rarr;</a>
+    <a class="nf-home" href={base}>Back to the beginning &rarr;</a>
   </div>
 </main>
 <footer class="nf-foot">Annual Report 2026 · Supplementary materials</footer>
@@ -31,7 +30,7 @@ import { base } from '../lib/rich';
 .nf-page .nf-main{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;max-width:1180px;width:100%;margin:0 auto;padding:clamp(36px,6vw,80px) max(5vw,20px)}
 .nf-page .nf-plate{margin:0}
 .nf-page .nf-plate img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
-.nf-page .nf-label{font:500 12px/1.4 var(--label);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+.nf-page .nf-kicker{display:block;font:500 12px/1.4 var(--label);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
 .nf-page .nf-main h1{font-family:var(--display);font-weight:var(--dw,400);font-size:clamp(38px,5vw,60px);line-height:1.04;margin:0 0 20px;color:var(--ink)}
 .nf-page .nf-main p{margin:0 0 14px;max-width:32em}
 .nf-page .nf-close{font-style:italic;color:var(--muted)}
