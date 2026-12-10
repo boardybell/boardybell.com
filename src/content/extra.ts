@@ -86,7 +86,7 @@ export const ALSO_FILED = {
 };
 
 export const EXTRA_ALT: Record<string, string> = {
-  'portrait-xmas': 'A Christmas edition of the engraved portrait: Boardy in the same beach chair under the striped umbrella, with snow on the beach, a scarf, and lights on the shingled cottages behind.',
+  'portrait-xmas': 'A Christmas edition of the engraved portrait: Boardy in the same beach chair under the striped umbrella, in a Santa hat and scarf, with snow on the beach and a wreath and string lights on the shingled cottages behind.',
   'portrait-winter': 'An engraved portrait of Boardy in a beach chair under a striped umbrella, in a scarf and knitted hat, with snow on the beach and on the shingled cottages behind.',
   'x-boardroom': 'An engraving of a long panelled boardroom with a single leather chair at the near end of a very long table.',
   'x-gavel': 'An engraving of a wooden gavel resting on its block.',
