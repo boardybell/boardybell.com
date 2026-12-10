@@ -126,7 +126,7 @@
   // The full BoardyOS terminal lives in eggs/terminal.js and loads on first use.
   function openTerm() {
     if (window.bbTerminal) return window.bbTerminal.open();
-    const sc = d.createElement('script'); sc.src = BASE + 'eggs/terminal.js?v=3'; sc.onload = () => window.bbTerminal?.open(); d.head.append(sc);
+    const sc = d.createElement('script'); sc.src = BASE + 'eggs/terminal.js?v=4'; sc.onload = () => window.bbTerminal?.open(); d.head.append(sc);
   }
   window.bbOpenTerm = openTerm;
   function openTermOld() {
