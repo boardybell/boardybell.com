@@ -2,20 +2,9 @@
 // seasonal covers and per-page share cards. House rules still apply: no firm names, no em dashes,
 // no figures about money, returns or markets of any real kind.
 
-// ---------- Seasonal covers ----------
-// The site rebuilds monthly (pages.yml schedule), so the cover follows the season. Seasons without a
-// drawing fall back to the launch portrait.
-export const SEASON_COVERS: Record<'winter' | 'spring' | 'summer' | 'autumn', string | null> = {
-  winter: 'portrait-winter',
-  spring: null,
-  summer: null,
-  autumn: null,
-};
-export function seasonCover(fallback: string, d = new Date()): string {
-  const m = d.getUTCMonth();
-  const s = m === 11 || m <= 1 ? 'winter' : m <= 4 ? 'spring' : m <= 7 ? 'summer' : 'autumn';
-  return SEASON_COVERS[s] ?? fallback;
-}
+// ---------- Christmas edition of the cover ----------
+// The launch portrait stays the cover; clicking it shows this edition (Bond, 2026-12-10).
+export const XMAS_COVER = 'portrait-xmas';
 
 // ---------- Annual General Meeting ----------
 export const AGM = {
@@ -97,6 +86,7 @@ export const ALSO_FILED = {
 };
 
 export const EXTRA_ALT: Record<string, string> = {
+  'portrait-xmas': 'A Christmas edition of the engraved portrait: Boardy in the same beach chair under the striped umbrella, with snow on the beach, a scarf, and lights on the shingled cottages behind.',
   'portrait-winter': 'An engraved portrait of Boardy in a beach chair under a striped umbrella, in a scarf and knitted hat, with snow on the beach and on the shingled cottages behind.',
   'x-boardroom': 'An engraving of a long panelled boardroom with a single leather chair at the near end of a very long table.',
   'x-gavel': 'An engraving of a wooden gavel resting on its block.',

@@ -62,3 +62,8 @@
   .x-dl dd{margin-bottom:.7rem}
   .x-close{grid-template-columns:6rem minmax(0,1fr)}
 }
+/* Cover: click for the Christmas edition */
+.cover-flip{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;color:inherit}
+.cover-flip picture,.cover-flip img{display:block;width:100%;height:auto}
+.cover-flip:focus-visible{outline:2px solid #D9B36C;outline-offset:4px}
+.cover-flip .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

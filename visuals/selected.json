@@ -903,5 +903,16 @@
    "width": 1024,
    "height": 1365
   }
+ },
+ "portrait-xmas": {
+  "src": "visuals/inbox/X9-portrait-winter/raw-1.png",
+  "grade": "none",
+  "q": 62,
+  "crop": {
+   "left": 0,
+   "top": 90,
+   "width": 1024,
+   "height": 1365
+  }
  }
 }

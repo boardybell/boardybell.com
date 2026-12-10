@@ -9,13 +9,14 @@ import { base } from '../lib/rich';
 import { YEARS } from '../lib/series';
 import TechCharts from './TechCharts.astro';
 import { LOOKS } from '../content/looks';
-import { seasonCover, ALSO_FILED, EXTRA_ALT } from '../content/extra';
+import { ALSO_FILED, EXTRA_ALT, XMAS_COVER } from '../content/extra';
 interface Props { v: 1 | 2 | 3; look?: string; home?: string }
 const { v, look = 'c', home = base } = Astro.props;
 // Image set per look (round 2 navy/gold iterations); 'c' is the original picked set.
 const IMG = LOOKS[look] ?? LOOKS.c;
-const COVER = IMG.cover.startsWith('portrait-') ? seasonCover(IMG.cover) : IMG.cover;
-const coverAlt = EXTRA_ALT[COVER] ?? ALT[COVER];
+// The launch portrait is always the cover; clicking it shows the Christmas edition (Bond, 2026-12-10).
+const COVER = IMG.cover;
+const flip = COVER.startsWith('portrait-') ? XMAS_COVER : null;
 const thesis = THESES.C[v - 1];
 const item = (n: string, t: string) => (v === 3 ? `Item ${n}. ${t}` : t);
 ---
@@ -31,7 +32,13 @@ const item = (n: string, t: string) => (v === 3 ? `Item ${n}. ${t}` : t);
         <h1><span class="c-ttl">{R.title}</span> <span class="c-yr">{R.year}</span></h1>
         <p class="thesis c-th">{thesis}</p>
       </div>
-      <div class:list={["c-cover-i", { "is-print": COVER.startsWith("portrait-") }]}><Pic name={COVER} alt={coverAlt} eager sizes="(min-width: 900px) 42vw, 100vw" /></div>
+      <div class:list={["c-cover-i", { "is-print": COVER.startsWith("portrait-") }]}>{flip ? (
+        <button type="button" class="cover-flip" aria-pressed="false" title="Season’s greetings">
+          <span class="cover-a"><Pic name={COVER} alt={ALT[COVER]} eager sizes="(min-width: 900px) 42vw, 100vw" /></span>
+          <span class="cover-b" hidden><Pic name={flip} alt={EXTRA_ALT[flip]} sizes="(min-width: 900px) 42vw, 100vw" /></span>
+          <span class="sr">Show the Christmas edition</span>
+        </button>
+      ) : <Pic name={COVER} alt={ALT[COVER]} eager sizes="(min-width: 900px) 42vw, 100vw" />}</div>
     </section>
   )}
   {v === 2 && (
@@ -136,3 +143,15 @@ const item = (n: string, t: string) => (v === 3 ? `Item ${n}. ${t}` : t);
   </div>
 </main>
 <Foot />
+<script is:inline>
+(function () {
+  var b = document.querySelector('.cover-flip'); if (!b) return;
+  var a = b.querySelector('.cover-a'), x = b.querySelector('.cover-b'), sr = b.querySelector('.sr');
+  b.addEventListener('click', function () {
+    var on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on)); a.hidden = on; x.hidden = !on;
+    sr.textContent = on ? 'Show the usual edition' : 'Show the Christmas edition';
+    if (on) window.bbFound && window.bbFound('xmas');
+  });
+})();
+</script>
