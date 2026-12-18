@@ -1,76 +1,336 @@
 ---
+import { readFileSync } from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import Pic from '../../components/Pic.astro';
 import { GAMES, DISCLAIMER } from '../../content/arcade';
+import { base } from '../../lib/rich';
+import { DEFAULT_SCORES } from '../../../public/arcade/engine.js';
+import '../../styles/arcade.css';
+
 const FLOOR = GAMES.filter((g) => !('vip' in g && g.vip));
 const LOUNGE = GAMES.filter((g) => 'vip' in g && g.vip);
-import { base } from '../../lib/rich';
-import '../../styles/arcade.css';
+const hallArt = `${base}arcade/hall/hall.webp`;
+const eggsScript = readFileSync('public/eggs/eggs.js', 'utf8');
+const eggNames = eggsScript.match(/const NAMES = \{([^}]+)\}/)?.[1] ?? '';
+const eggIds = [...eggNames.matchAll(/(?:^|,)\s*(\w+):/g)].map((entry) => entry[1]);
+if (!eggIds.length) throw new Error('The arcade hall could not find the site’s egg names.');
 ---
-<Base title="Boardy Arcade" theme="arcade" bodyClass="crt" eggs={false} share="share/arcade.jpg" shareTitle="Boardy · The Arcade" shareDesc="Thirty cabinets. Free play. Finding it is your problem.">
-<script is:inline>
-// Arrived from the jackpot: ?vip=1 grants lounge membership in this browser, then the address is tidied.
-(() => { try {
-  const u = new URL(location.href);
-  if (u.searchParams.get('vip') === '1') { localStorage.setItem('bb.vip', 'true'); u.searchParams.delete('vip'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
-  if (JSON.parse(localStorage.getItem('bb.vip') || 'false')) document.documentElement.classList.add('is-vip');
-} catch {} })();
-</script>
-<main id="main" class="ar">
-  <div class="ar-bg" aria-hidden="true"><Pic name="arcade-hall" alt="" eager /></div>
-  <h1 class="ar-mq">BOARDY ARCADE</h1>
-  <p class="ar-sub ar-floor-sub">You found the door. Nobody will believe you. Twenty cabinets, all on free play.</p>
-  <p class="ar-sub ar-vip-sub">Welcome back. Your usual table is ready. God mode is on the house.</p>
-  <ul class="ar-list">
-    {FLOOR.map((g, i) => (
-      <li class="ar-item">
-        <a href={`${base}arcade/${g.slug}/`} class={i === 0 ? 'sel' : ''} data-id={g.id}>
-          <Pic name={g.art} alt="" sizes="8rem" eager={i < 6} />
-          <span><span class="ar-t">{g.title.toUpperCase()}</span><span class="ar-g" style="display:block">{g.genre}. {g.hook}</span><span class="ar-hs" style="display:block" data-top></span></span><span class="ar-num" aria-hidden="true">#{i + 1}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
-  <section class="ar-vip" id="ar-vip" aria-labelledby="ar-vip-t">
-    <div class="ar-vip-art"><Pic name="vip-lounge" alt="" sizes="(min-width: 900px) 760px, 100vw" /></div>
-    <h2 class="ar-vip-t" id="ar-vip-t">THE VIP LOUNGE</h2>
-    <p class="ar-sub">Ten private cabinets. God mode is available on every machine. Please do not tell the floor.</p>
-      <ul class="ar-list ar-vip-list">
-    {LOUNGE.map((g, j) => (
-      <li class="ar-item">
-        <a href={`${base}arcade/${g.slug}/`} class={false ? 'sel' : ''} data-id={g.id}>
-          <Pic name={g.art} alt="" sizes="8rem" eager={false} />
-          <span><span class="ar-t">{g.title.toUpperCase()}</span><span class="ar-g" style="display:block">{g.genre}. {g.hook}</span><span class="ar-hs" style="display:block" data-top></span></span><span class="ar-num" aria-hidden="true">#V{j + 1}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
-    <button type="button" class="ar-leave" id="ar-leave">LEAVE THE LOUNGE</button>
-  </section>
-  <p class="ar-blink">INSERT COIN</p>
-  <p class="ar-credit">Free play. Credits are not extended.</p>
-  <p class="ar-f">{DISCLAIMER}</p>
-  <a class="ar-back" href={base}>◄ BACK TO THE RESPECTABLE PART</a>
-</main>
-<script is:inline>
-(() => {
-  const vip = document.documentElement.classList.contains('is-vip');
-  document.getElementById('ar-leave')?.addEventListener('click', () => { try { localStorage.removeItem('bb.vip'); localStorage.removeItem('bb.god'); } catch {} location.reload(); });
-  const links = [...document.querySelectorAll('.ar-item a')].filter((a) => vip || !a.closest('.ar-vip'));
-  links.forEach((a) => {
-    let top = null; try { top = JSON.parse(localStorage.getItem('bb.hs.' + a.dataset.id) || 'null'); } catch {}
-    const best = top && top[0] ? top[0] : { n: 'BRD', s: 5000 };
-    a.querySelector('[data-top]').textContent = 'HI ' + best.n + ' ' + best.s;
-    a.addEventListener('mouseenter', () => sel(links.indexOf(a)));
-    a.addEventListener('focus', () => sel(links.indexOf(a)));
-  });
-  let i = 0;
-  const sel = (n) => { i = (n + links.length) % links.length; links.forEach((l, k) => l.classList.toggle('sel', k === i)); };
-  addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); sel(i + 1); links[i].focus(); }
-    if (e.key === 'ArrowUp') { e.preventDefault(); sel(i - 1); links[i].focus(); }
-  });
-  try { const f = JSON.parse(localStorage.getItem('bb.found') || '[]'); if (!f.includes('door')) { f.push('door'); localStorage.setItem('bb.found', JSON.stringify(f)); } } catch {}
-})();
-</script>
+<Base title="Boardy Arcade" theme="arcade" eggs={false} share="share/arcade.jpg" shareTitle="Boardy · The Arcade" shareDesc="Thirty cabinets. Your scores keep the lights on.">
+  <script is:inline>
+    (() => {
+      try {
+        const url = new URL(location.href);
+        if (url.searchParams.get('vip') === '1') {
+          localStorage.setItem('bb.vip', 'true');
+          url.searchParams.delete('vip');
+          history.replaceState(null, '', url.pathname + url.search + url.hash);
+        }
+        document.documentElement.classList.toggle('is-vip', Boolean(JSON.parse(localStorage.getItem('bb.vip') || 'false')));
+      } catch {}
+    })();
+  </script>
+  <main id="main">
+    <section class="hall" data-hall data-hall-egg-total={eggIds.length} data-hall-egg-ids={eggIds.join(' ')}
+      data-hall-house-scores={JSON.stringify(DEFAULT_SCORES)} aria-labelledby="hall-heading">
+      <div class="hall-heading hall-glass">
+        <h1 id="hall-heading">Boardy arcade</h1>
+        <p>Your scores keep the lights on.</p>
+        <a class="hall-jump" href="#game-list">Game list <span aria-hidden="true">↓</span></a>
+      </div>
+
+      <div class="hall-viewport" data-hall-viewport style={`--hall-art: url('${hallArt}')`}>
+        <img class="hall-art" data-hall-art src={hallArt} width="1920" height="819" alt="" fetchpriority="high" />
+        <canvas class="hall-canvas" data-hall-canvas aria-hidden="true"></canvas>
+        <div class="hall-cabinets" role="group" aria-label="Cabinets">
+          {GAMES.map((game) => (
+            <a class="hall-cabinet" data-cabinet data-id={game.id} data-title={game.title}
+              data-vip={String('vip' in game && game.vip)} href={`${base}arcade/${game.slug}/`}>
+              <span class="sr">{game.title}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="hall-console hall-glass">
+        <div class="hall-inspector" data-hall-label>
+          <p class="hall-name" data-hall-title>Pick a cabinet</p>
+          <p class="hall-score" data-hall-score>Open a cabinet to play.</p>
+        </div>
+        <div class="hall-status">
+          <span class="hall-ceiling" data-hall-eggs>0 / {eggIds.length} eggs found</span>
+          <span class="hall-lounge" data-hall-vip>Lounge locked</span>
+          <span class="hall-god" data-hall-god>Invincibility off</span>
+        </div>
+      </div>
+      <p class="sr" data-hall-record role="status"></p>
+    </section>
+
+    <section class="ar game-list" id="game-list" aria-labelledby="game-list-heading" tabindex="-1">
+      <h2 class="ar-mq" id="game-list-heading">Boardy arcade</h2>
+      <p class="ar-sub ar-floor-sub">You found the door. Nobody will believe you. Twenty cabinets, all on free play.</p>
+      <p class="ar-sub ar-vip-sub">Welcome back. Your usual table is ready. God mode is on the house.</p>
+      <ul class="ar-list">
+        {FLOOR.map((g, i) => (
+          <li class="ar-item">
+            <a href={`${base}arcade/${g.slug}/`} class={i === 0 ? 'sel' : ''} data-id={g.id}>
+              <Pic name={g.art} alt="" sizes="8rem" />
+              <span><span class="ar-t">{g.title.toUpperCase()}</span><span class="ar-g" style="display:block">{g.genre}. {g.hook}</span><span class="ar-hs" style="display:block" data-top></span></span><span class="ar-num" aria-hidden="true">#{i + 1}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <section class="ar-vip" id="ar-vip" aria-labelledby="ar-vip-t">
+        <div class="ar-vip-art"><Pic name="vip-lounge" alt="" sizes="(min-width: 900px) 760px, 100vw" /></div>
+        <h3 class="ar-vip-t" id="ar-vip-t">The VIP lounge</h3>
+        <p class="ar-sub">Ten private cabinets. God mode is available on every machine. Please do not tell the floor.</p>
+        <ul class="ar-list ar-vip-list">
+          {LOUNGE.map((g, i) => (
+            <li class="ar-item">
+              <a href={`${base}arcade/${g.slug}/`} data-id={g.id}>
+                <Pic name={g.art} alt="" sizes="8rem" />
+                <span><span class="ar-t">{g.title.toUpperCase()}</span><span class="ar-g" style="display:block">{g.genre}. {g.hook}</span><span class="ar-hs" style="display:block" data-top></span></span><span class="ar-num" aria-hidden="true">#V{i + 1}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" class="ar-leave" id="ar-leave">Leave the lounge</button>
+      </section>
+      <p class="ar-blink">INSERT COIN</p>
+      <p class="ar-credit">Free play. Credits are not extended.</p>
+      <p class="ar-f">{DISCLAIMER}</p>
+      <a class="ar-back" href={base}>◄ BACK TO THE RESPECTABLE PART</a>
+    </section>
+  </main>
+
+  <script is:inline type="module" src={`${base}arcade/hall/hall.js`}></script>
+  <script is:inline>
+    (() => {
+      const menu = document.getElementById('game-list');
+      const root = document.documentElement;
+      const links = [...menu.querySelectorAll('.ar-item a')];
+      const visible = () => links.filter((link) => root.classList.contains('is-vip') || !link.closest('.ar-vip'));
+      const select = (current) => links.forEach((link) => link.classList.toggle('sel', link === current));
+      const read = (key, fallback) => {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+      };
+      const refresh = () => {
+        root.classList.toggle('is-vip', Boolean(read('bb.vip', false)));
+        const openLinks = visible();
+        if (!openLinks.some((link) => link.classList.contains('sel'))) select(openLinks[0]);
+        for (const link of openLinks) {
+          const saved = read('bb.hs.' + link.dataset.id, []);
+          const best = Array.isArray(saved) && saved[0];
+          const score = best && Number.isFinite(best.s) ? best.s : 5000;
+          const initials = best && typeof best.n === 'string' ? best.n.slice(0, 3) : 'BRD';
+          link.querySelector('[data-top]').textContent = 'HI ' + initials + ' ' + score;
+        }
+      };
+      menu.querySelector('#ar-leave').addEventListener('click', () => {
+        try { localStorage.removeItem('bb.vip'); localStorage.removeItem('bb.god'); } catch {}
+        location.reload();
+      });
+      for (const link of links) {
+        link.addEventListener('mouseenter', () => select(link));
+        link.addEventListener('focus', () => select(link));
+      }
+      menu.addEventListener('keydown', (event) => {
+        const link = event.target.closest('.ar-item a');
+        if (!link || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+        const openLinks = visible();
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        event.preventDefault();
+        openLinks[(openLinks.indexOf(link) + step + openLinks.length) % openLinks.length].focus();
+      });
+      addEventListener('pageshow', refresh);
+      addEventListener('storage', (event) => {
+        if (event.key === null || event.key === 'bb.vip' || event.key.startsWith('bb.hs.')) refresh();
+      });
+      refresh();
+    })();
+  </script>
 </Base>
+
+<style>
+  .hall {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: max(31rem, 100svh);
+    background: radial-gradient(ellipse at 50% 49%, #24130d, #0a0611 57%, #05030c 80%);
+    color: #fff5fc;
+  }
+
+  .hall-viewport, .hall-art, .hall-canvas, .hall-cabinets {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hall-viewport { overflow: hidden; }
+  .hall-art { object-fit: cover; object-position: 50% 50%; }
+  .hall-canvas, .hall-cabinets { visibility: hidden; }
+  .is-live .hall-canvas, .is-live .hall-cabinets { visibility: visible; }
+  .is-live .hall-art { visibility: hidden; }
+  .hall-cabinets { pointer-events: none; }
+  .hall-cabinet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hall-cabinet:focus-visible {
+    z-index: 1;
+    border-radius: 3px;
+    outline: 2px solid #fff9e5;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #100815, 0 0 18px 2px #ff69b9, inset 0 0 10px #ff69b9;
+  }
+
+  .hall-glass {
+    background: linear-gradient(165deg, rgba(27, 15, 33, .96), rgba(7, 6, 13, .96));
+    border: 1px solid #785872;
+    border-top-color: #e393c3;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px #09050c, 0 7px 30px #06020bb3, 0 0 30px #df3e991f;
+    backdrop-filter: blur(13px);
+  }
+
+  .hall-heading {
+    position: absolute;
+    z-index: 2;
+    top: clamp(.9rem, 2.8vh, 1.6rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(calc(100% - 2rem), 40rem);
+    padding: .85rem 1.1rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .2rem 1rem;
+  }
+
+  .hall-heading h1 {
+    font: 400 clamp(1rem, 3.5vw, 1.75rem)/1.35 var(--px);
+    color: #fff;
+    text-shadow: 0 0 4px #fff, 0 0 12px #ff3ea5, 0 0 28px #ff3ea5;
+  }
+
+  .hall-heading p { font: 400 1.17rem/1 var(--vt); color: #ffd1e8; }
+  .hall-jump {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    padding: .35rem .58rem;
+    background: #1c1426;
+    border: 1px solid #9d6a8e;
+    border-radius: 4px;
+    color: #fff5fc;
+    font: 400 1.2rem/1 var(--vt);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .hall-jump span { color: #ffc0e8; }
+  .hall-jump:hover { background: #3e2040; border-color: #ffb9e3; }
+
+  .hall-console {
+    position: absolute;
+    z-index: 2;
+    bottom: clamp(.9rem, 2.8vh, 1.6rem);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(calc(100% - 2rem), 48rem);
+    display: none;
+  }
+
+  .has-data .hall-console, .is-live .hall-console { display: block; }
+
+  .hall-inspector {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: center;
+    gap: .35rem 1rem;
+    min-height: 3.7rem;
+    padding: .65rem .95rem;
+  }
+
+  .hall-name {
+    font: 400 clamp(.66rem, 1.3vw, .89rem)/1.55 var(--px);
+    color: #fff5fc;
+    overflow-wrap: anywhere;
+  }
+
+  .hall-score {
+    font: 400 1.3rem/1 var(--vt);
+    color: #ffd18b;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .has-record { box-shadow: inset 3px 0 #ffbf77; }
+  .has-record .hall-name { color: #ffdcad; }
+
+  .hall-status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .16rem .55rem;
+    padding: .38rem .95rem .45rem;
+    border-top: 1px solid #61435d;
+    font: 400 1.16rem/1.1 var(--vt);
+    color: #fff5fc;
+  }
+
+  .hall-status span { display: inline-flex; align-items: center; gap: .4rem; }
+  .hall-status span::before { content: ''; display: inline-block; width: .53rem; height: .53rem; border: 1px solid currentColor; flex: none; }
+  .hall-ceiling::before { transform: skewX(-24deg); color: #7df4ff; }
+  .hall-lounge::before { border-radius: 1px 1px 50% 50%; color: #ffc67c; }
+  .hall-god::before { border-radius: 50%; color: #ffe6ab; }
+  :global(.is-vip) .hall-lounge::before { background: #ffc67c; box-shadow: 0 0 8px #ffb238; }
+
+  .game-list :global(.ar-item a:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+  .game-list :global(.ar-item a) { min-width: 0; }
+  .game-list :global(.ar-item a > span) { min-width: 0; }
+  .game-list :global(.ar-hs) { overflow-wrap: anywhere; }
+  .game-list :global(.ar-mq) { animation: none; }
+
+  @media (max-aspect-ratio: 4/5) {
+    .hall-viewport::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(#05030c90, #05030c54 45%, #05030cce), var(--hall-art) center / cover;
+    }
+
+    .is-live .hall-viewport::before { display: none; }
+    .hall-art {
+      top: 50%;
+      height: min(70%, 128vw);
+      transform: translateY(-50%);
+      mask-image: linear-gradient(transparent, #000 16%, #000 82%, transparent);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hall-heading { padding: .6rem .7rem; gap: .1rem .42rem; }
+    .hall-heading h1 { font-size: clamp(.76rem, 3.7vw, 1.16rem); }
+    .hall-heading p { font-size: 1.04rem; }
+    .hall-jump { padding-inline: .35rem; font-size: 1.08rem; gap: .23rem; }
+    .hall-inspector { grid-template-columns: minmax(0, 1fr); min-height: 4.15rem; padding: .4rem .6rem; gap: .05rem; }
+    .hall-score { font-size: 1.15rem; }
+    .hall-status { padding-inline: .6rem; gap: .2rem .55rem; font-size: 1.04rem; }
+    .hall-status span { gap: .2rem; }
+    .hall-status span::before { width: .42rem; height: .42rem; }
+  }
+</style>
